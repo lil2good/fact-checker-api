@@ -21,6 +21,10 @@ const app = express();
 const PORT = process.env.PORT || 4201;
 const XAI_API_KEY = process.env.XAI_API_KEY || '';
 
+if (!XAI_API_KEY) {
+  console.warn('[fact-checker] ⚠️ XAI_API_KEY not set — /check and /batch will fail');
+}
+
 app.use(cors());
 app.use(helmet({
   contentSecurityPolicy: {
@@ -160,6 +164,10 @@ curl -s -X POST http://localhost:4201/check \\
 
 // ─── Core: check a claim ──────────────────────────────────────────────────────
 async function checkClaim(claim, context = '', sourcesLimit = 5) {
+  if (!XAI_API_KEY) {
+    throw new Error('XAI_API_KEY is not configured — cannot verify claims');
+  }
+
   const systemPrompt = `You are a precise fact-checker. Your job is to verify claims using web search.
 
 When you receive a claim:
